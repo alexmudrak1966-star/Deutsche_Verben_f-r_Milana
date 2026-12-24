@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер німецьких дієслів (Beste Freunde A1.1)</title>
+    <style>
+    * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+    }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        background-color: #f0f4f8;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start; /* Вирівнювання вгорі, щоб клавіатура не перекривала картку */
+        min-height: 100vh;
+        margin: 0;
+        padding: 12px;
+    }
+    .card {
+        background: #ffffff;
+        padding: 20px 16px;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        max-width: 540px;
+        width: 100%;
+        text-align: center;
+        margin-top: 8px;
+    }
+    h2 {
+        font-size: 20px;
+        margin-top: 0;
+        color: #1e293b;
+    }
+    .progress {
+        font-size: 14px;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 12px;
+    }
+    .verb-display {
+        font-size: clamp(18px, 5vw, 24px); /* Адаптивний розмір шрифту під ширину екрана */
+        font-weight: 700;
+        color: #1e293b;
+        background: #e2e8f0;
+        padding: 16px 12px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+        line-height: 1.3;
+        word-wrap: break-word;
+    }
+    input[type="text"] {
+        width: 100%;
+        padding: 14px 12px;
+        font-size: 16px; /* Рівно 16px — критично для iOS/Android, щоб браузер не збільшував масштаб */
+        border: 2px solid #cbd5e1;
+        border-radius: 10px;
+        margin-bottom: 14px;
+        text-align: center;
+        transition: border-color 0.2s;
+    }
+    input[type="text"]:focus {
+        outline: none;
+        border-color: #3b82f6;
+    }
+    .buttons {
+        display: flex;
+        flex-direction: column; /* На смартфоні кнопки одна під одною для зручного натискання */
+        gap: 10px;
+    }
+    button {
+        width: 100%;
+        min-height: 48px; /* Оптимальна висота зони дотику для пальця */
+        padding: 12px 16px;
+        font-size: 16px;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background-color 0.2s, transform 0.1s;
+    }
+    button:active {
+        transform: scale(0.98);
+    }
+    .btn-check {
+        background-color: #22c55e;
+        color: white;
+    }
+    .btn-check:hover { background-color: #16a34a; }
+    
+    .btn-hint {
+        background-color: #f59e0b;
+        color: white;
+    }
+    .btn-hint:hover { background-color: #d97706; }
+
+    .btn-next {
+        background-color: #3b82f6;
+        color: white;
+        display: none;
+    }
+    .btn-next:hover { background-color: #2563eb; }
+
+    .message {
+        margin-top: 14px;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
+        min-height: 22px;
+    }
+    .success { color: #16a34a; }
+    .error { color: #dc2626; }
+    .hint-text { color: #d97706; }
+
+    /* Адаптація для планшетів та широких екранів (від 500px) */
+    @media (min-width: 500px) {
+        body {
+            align-items: center;
+            padding: 20px;
+        }
+        .card {
+            padding: 30px;
+            margin-top: 0;
+        }
+        .buttons {
+            flex-direction: row; /* На планшеті кнопки стають в один ряд */
+            justify-content: center;
+        }
+        button {
+            width: auto;
+            flex: 1;
+        }
+    }
+        .verb-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: #e2e8f0;
+        padding: 12px 14px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+    }
+    .verb-box .verb-display {
+        background: transparent;
+        padding: 0;
+        margin-bottom: 0;
+        text-align: left;
+        flex: 1;
+    }
+    .btn-speak {
+        width: 48px;
+        min-width: 48px;
+        height: 48px;
+        min-height: 48px;
+        padding: 0;
+        font-size: 22px;
+        background-color: #ffffff;
+        color: #1e293b;
+        border: 2px solid #cbd5e1;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+    }
+    .btn-speak:active {
+        background-color: #dbeafe;
+        border-color: #3b82f6;
+    }
+    .stop-container {
+        margin-top: 22px;
+        padding-top: 14px;
+        border-top: 1px solid #e2e8f0;
+    }
+    .btn-stop {
+        background-color: transparent;
+        color: #64748b;
+        border: 1px solid #cbd5e1;
+        font-size: 14px;
+        min-height: 40px;
+        padding: 8px 16px;
+        width: auto;
+    }
+    .btn-stop:hover {
+        background-color: #f1f5f9;
+        color: #334155;
+    }
+
+</style>
+
+</head>
+<body>
+
+<div class="card">
+    <!-- Екран старту -->
+    <div id="startScreen">
+        <h2>Тренажер дієслів (A1.1) спеціально для <br>Черниш Мілани :)</h2>
+        <input type="text" id="studentNameInput" placeholder="Введіть ваше прізвище та ім'я..." autocomplete="off">
+        <button class="btn-check" onclick="startQuiz()">Почати вправу</button>
+        <div class="message error" id="startError"></div>
+    </div>
+
+        <!-- Екран тренажера -->
+    <div id="quizScreen" style="display: none;">
+        <div class="progress" id="progress">Слово 1</div>
+        
+        <div class="verb-box">
+            <div class="verb-display" id="verbDisplay"></div>
+            <button type="button" class="btn-speak" onclick="speakVerb()" title="Прослухати вимову">🔊</button>
+        </div>
+        
+        <!-- ОСЬ ТУТ ЗАМІНЕНИЙ INPUT -->
+        <input type="text" id="answerInput" placeholder="Введіть переклад українською..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+        
+        <div class="buttons">
+            <button class="btn-check" id="checkBtn" onclick="checkAnswer()">Перевірити</button>
+            <button class="btn-hint" id="hintBtn" onclick="giveHint()">Підказка (буква)</button>
+            <button class="btn-next" id="nextBtn" onclick="nextWord()">Далі ➔</button>
+                    <div class="stop-container">
+            <button type="button" class="btn-stop" id="stopBtn" onclick="stopEarly()">Поки що досить</button>
+        </div>
+
+        </div>
+        
+        <div class="message" id="message"></div>
+    </div>
+
+</div>
+
+
+<script>
+    // База дієслів (Beste Freunde A1.1)
+    // answers: масив можливих правильних перекладів (перший варіант використовується для підказки)
+    const verbs = [
+        { forms: "sein – war – ist gewesen", answers: ["бути"] },
+        { forms: "haben – hatte – hat gehabt", answers: ["мати"] },
+        { forms: "heißen – hieß – hat geheißen", answers: ["називатися", "зватися"] },
+        { forms: "kommen – kam – ist gekommen", answers: ["приходити", "походити"] },
+        { forms: "wohnen – wohnte – hat gewohnt", answers: ["жити", "мешкати"] },
+        { forms: "spielen – spielte – hat gespielt", answers: ["грати", "гратися"] },
+        { forms: "machen – machte – hat gemacht", answers: ["робити"] },
+        { forms: "hören – hörte – hat gehört", answers: ["слухати"] },
+        { forms: "sprechen – sprach – hat gesprochen", answers: ["говорити", "розмовляти"] },
+        { forms: "lesen – las – hat gelesen", answers: ["читати"] },
+        { forms: "fahren – fuhr – ist gefahren", answers: ["їхати", "кататися"] },
+        { forms: "essen – aß – hat gegessen", answers: ["їсти"] },
+        { forms: "trinken – trank – hat getrunken", answers: ["пити"] },
+        { forms: "kaufen – kaufte – hat gekauft", answers: ["купувати"] },
+        { forms: "finden – fand – hat gefunden", answers: ["знаходити", "вважати"] },
+        { forms: "arbeiten – arbeitete – hat gearbeitet", answers: ["працювати"] },
+        { forms: "klettern – kletterte – ist geklettert", answers: ["лазити", "дертися"] },
+        { forms: "wissen – wusste – hat gewusst", answers: ["знати"] },
+        { forms: "mögen – mochte – hat gemocht", answers: ["любити", "подобатися"] },
+        { forms: "sehen – sah – hat gesehen", answers: ["бачити", "дивитися"] },
+        { forms: "singen – sang – hat gesungen", answers: ["співати"] },
+        { forms: "lachen – lachte – hat gelacht", answers: ["сміятися"] },
+        { forms: "lieben – liebte – hat geliebt", answers: ["любити"] },
+        { forms: "lernen – lernte – hat gelernt", answers: ["вчити", "навчатися"] },
+        { forms: "brauchen – brauchte – hat gebraucht", answers: ["потребувати"] },
+        { forms: "suchen – suchte – hat gesucht", answers: ["шукати"] },
+        { forms: "fragen – fragte – hat gefragt", answers: ["запитувати", "питати"] },
+        { forms: "sagen – sagte – hat gesagt", answers: ["казати", "говорити"] },
+        { forms: "besuchen – besuchte – hat besucht", answers: ["відвідувати"] },
+        { forms: "kochen – kochte – hat gekocht", answers: ["готувати"] },
+        { forms: "schwimmen – schwamm – ist geschwommen", answers: ["плавати"] },
+        { forms: "fotografieren – fotografierte – hat fotografiert", answers: ["фотографувати"] },
+        { forms: "telefonieren – telefonierte – hat telefoniert", answers: ["телефонувати"] },
+        { forms: "trainieren – trainierte – hat trainiert", answers: ["тренуватися"] },
+        { forms: "reiten – ritt – ist geritten", answers: ["їздити верхи"] },
+        { forms: "zeichnen – zeichnete – hat gezeichnet", answers: ["малювати", "креслити"] },
+        { forms: "chatten – chattete – hat gechattet", answers: ["чатитися", "переписуватися"] },
+        { forms: "tanzen – tanzte – hat getanzt", answers: ["танцювати"] },
+        { forms: "sammeln – sammelte – hat gesammelt", answers: ["збирати", "колекціонувати"] },
+        { forms: "basteln – bastelte – hat gebastelt", answers: ["майструвати"] },
+        { forms: "schlafen – schlief – hat geschlafen", answers: ["спати"] },
+        { forms: "helfen – half – hat geholfen", answers: ["допомагати"] },
+        { forms: "treffen – traf – hat getroffen", answers: ["зустрічати"] },
+        { forms: "können – konnte – hat gekonnt", answers: ["могти", "вміти"] },
+        { forms: "fernsehen – sah fern – hat ferngesehen", answers: ["дивитися телевізор"] },
+        { forms: "einkaufen – kaufte ein – hat eingekauft", answers: ["купувати", "робити покупки"] },
+        { forms: "aufstehen – stand auf – ist aufgestanden", answers: ["вставати"] }
+
+    ];
+
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxXESAqSOvKPZRY27tbF3y51mdLRVUNjLVL_2JDuI52qfs0DVH5urBbQDXMc3MaKGgD/exec";
+
+    let currentList = [];
+    let currentIndex = 0;
+    let hintLength = 0;
+    let studentName = "";
+    let startTime = 0;
+    
+    let fullyLearned = 0;     // Без підказок
+    let partiallyLearned = 0; // З використанням підказки
+
+    function shuffle(array) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function startQuiz() {
+        const nameVal = document.getElementById("studentNameInput").value.trim();
+        if (!nameVal) {
+            document.getElementById("startError").textContent = "Будь ласка, введіть ім'я перед початком.";
+            return;
+        }
+        studentName = nameVal;
+        startTime = Date.now();
+        
+        document.getElementById("startScreen").style.display = "none";
+        document.getElementById("quizScreen").style.display = "block";
+        
+        currentList = shuffle(verbs);
+        currentIndex = 0;
+        loadWord();
+    }
+
+        function loadWord() {
+        hintLength = 0;
+        const currentVerb = currentList[currentIndex];
+        
+        document.getElementById("progress").textContent = `Дієслово ${currentIndex + 1} з ${currentList.length}`;
+        document.getElementById("verbDisplay").textContent = currentVerb.forms;
+        
+        const input = document.getElementById("answerInput");
+        input.value = "";
+        input.disabled = false;
+        input.focus();
+
+        document.getElementById("message").textContent = "";
+        document.getElementById("message").className = "message";
+        
+        document.getElementById("checkBtn").style.display = "inline-block";
+        document.getElementById("hintBtn").style.display = "inline-block";
+        document.getElementById("nextBtn").style.display = "none";
+
+        // Автоматичне озвучення нового дієслова
+        setTimeout(() => {
+            speakVerb();
+        }, 150);
+    }
+
+
+    function checkAnswer() {
+        const input = document.getElementById("answerInput");
+        const userAnswer = input.value.trim().toLowerCase();
+        const currentVerb = currentList[currentIndex];
+        const msg = document.getElementById("message");
+
+        if (!userAnswer) return;
+
+        if (currentVerb.answers.includes(userAnswer)) {
+            if (hintLength === 0) {
+                fullyLearned++;
+                msg.textContent = "✅ Правильно! (Повністю вивчено)";
+            } else {
+                partiallyLearned++;
+                msg.textContent = "✅ Правильно! (Вивчено частково — з підказкою)";
+            }
+            msg.className = "message success";
+            finishWord();
+        } else {
+            msg.textContent = "❌ Спробуйте ще раз або скористайтеся підказкою.";
+            msg.className = "message error";
+        }
+    }
+
+    function giveHint() {
+        const currentVerb = currentList[currentIndex];
+        const mainAnswer = currentVerb.answers[0];
+        const input = document.getElementById("answerInput");
+        const msg = document.getElementById("message");
+
+        if (hintLength < mainAnswer.length) {
+            hintLength++;
+            input.value = mainAnswer.substring(0, hintLength);
+            input.focus();
+            
+            if (hintLength === mainAnswer.length) {
+                partiallyLearned++;
+                msg.textContent = `Слово відкрито повністю: ${mainAnswer} (Зараховано як частково вивчене)`;
+                msg.className = "message hint-text";
+                finishWord();
+            }
+        }
+    }
+
+    function finishWord() {
+        document.getElementById("answerInput").disabled = true;
+        document.getElementById("checkBtn").style.display = "none";
+        document.getElementById("hintBtn").style.display = "none";
+        document.getElementById("nextBtn").style.display = "inline-block";
+        document.getElementById("nextBtn").focus();
+    }
+
+    function formatTime(ms) {
+        const totalSeconds = Math.floor(ms / 1000);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        return `${minutes} хв ${seconds} сек`;
+    }
+
+    function nextWord() {
+        currentIndex++;
+        if (currentIndex < currentList.length) {
+            loadWord();
+        } else {
+            finishQuiz();
+        }
+    }
+
+        function finishQuiz() {
+        const endTime = Date.now();
+        const timeSpent = formatTime(endTime - startTime);
+        const nowStr = new Date().toLocaleString("uk-UA");
+
+        // Скільки всього слів учень встиг опрацювати (повністю + частково)
+        const attemptedCount = fullyLearned + partiallyLearned;
+
+        document.querySelector(".verb-box").style.display = "none";
+        document.getElementById("answerInput").style.display = "none";
+        document.getElementById("checkBtn").style.display = "none";
+        document.getElementById("hintBtn").style.display = "none";
+        document.getElementById("nextBtn").style.display = "none";
+        document.querySelector(".stop-container").style.display = "none";
+        document.getElementById("progress").textContent = "";
+
+        const msg = document.getElementById("message");
+        msg.className = "message";
+        msg.innerHTML = `
+            <h3 style="margin-top: 0; color: #1e293b;">🎉 Вправу завершено!</h3>
+            <p style="color: #16a34a; margin: 8px 0;">Повністю вивчено слів: <b>${fullyLearned}</b> (з ${attemptedCount} пройдених)</p>
+            <p style="color: #d97706; margin: 8px 0;">Частково вивчено (з підказками): <b>${partiallyLearned}</b></p>
+            <p id="sendStatus" style="font-size: 14px; color: #64748b; margin-top: 12px;">Відправка результатів вчителю...</p>
+            <button class="btn-check" style="margin-top: 12px;" onclick="location.reload()">Пройти ще раз</button>
+        `;
+
+        // Відправка даних у Google Таблицю
+        if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith("http")) {
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    timestamp: nowStr,
+                    studentName: studentName,
+                    timeSpent: timeSpent,
+                    fullyLearnedCount: `${fullyLearned} (з ${attemptedCount} пройдених)`
+                })
+            })
+            .then(() => {
+                document.getElementById("sendStatus").textContent = "✔ Результат успішно надіслано вчителю.";
+            })
+            .catch(() => {
+                document.getElementById("sendStatus").textContent = "⚠ Не вдалося надіслати результат (перевірте інтернет).";
+            });
+        } else {
+            document.getElementById("sendStatus").textContent = "";
+        }
+    }
+
+    document.getElementById("answerInput").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            checkAnswer();
+        }
+    });
+
+    document.getElementById("studentNameInput").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            startQuiz();
+        }
+    });
+    function speakVerb() {
+        if (!('speechSynthesis' in window)) {
+            alert("Ваш браузер не підтримує голосове озвучування.");
+            return;
+        }
+
+        // Зупиняємо попереднє озвучення, якщо учень натиснув кнопку кілька разів поспіль
+        window.speechSynthesis.cancel();
+
+        const currentVerb = currentList[currentIndex];
+        // Замінюємо тире на кому, щоб синтезатор робив природні паузи між трьома формами
+        const textToSpeak = currentVerb.forms.replace(/–/g, ',');
+
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.lang = 'de-DE'; // Німецька мова (Німеччина)
+        utterance.rate = 0.85;    // Трохи сповільнений темп для кращого сприйняття на слух (рівень A1)
+
+        window.speechSynthesis.speak(utterance);
+    }
+    function stopEarly() {
+        // Зупиняємо озвучку, якщо вона ще триває
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+        }
+        finishQuiz();
+    }
+
+</script>
+
+</body>
+</html>
