@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+    <html lang="uk" translate="no" class="notranslate">
+<head>
     <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Тренажер німецьких дієслів (Beste Freunde A1.1)</title>
+    <title>persönlich für Milana</title>
     <style>
     * {
         box-sizing: border-box;
@@ -149,6 +152,8 @@
         margin-bottom: 0;
         text-align: left;
         flex: 1;
+        user-select: none;
+    -webkit-user-select: none;
     }
     .btn-speak {
         width: 48px;
@@ -208,13 +213,14 @@
         <div class="progress" id="progress">Слово 1</div>
         
         <div class="verb-box">
-            <div class="verb-display" id="verbDisplay"></div>
+            <div class="verb-display notranslate" id="verbDisplay" lang="de" translate="no"></div>
             <button type="button" class="btn-speak" onclick="speakVerb()" title="Прослухати вимову">🔊</button>
         </div>
         
         <!-- ОСЬ ТУТ ЗАМІНЕНИЙ INPUT -->
-        <input type="text" id="answerInput" placeholder="Введіть переклад українською..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
         
+        <input type="text" id="answerInput" placeholder="Введіть переклад українською..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" onpaste="return false;" ondrop="return false;" oncontextmenu="return false;">
+
         <div class="buttons">
             <button class="btn-check" id="checkBtn" onclick="checkAnswer()">Перевірити</button>
             <button class="btn-hint" id="hintBtn" onclick="giveHint()">Підказка (буква)</button>
@@ -505,6 +511,23 @@
         }
         finishQuiz();
     }
+    const answerField = document.getElementById("answerInput");
+
+    // Блокування стандартної вставки та перетягування
+    answerField.addEventListener("paste", function(e) {
+        e.preventDefault();
+    });
+    
+    answerField.addEventListener("drop", function(e) {
+        e.preventDefault();
+    });
+
+    // Блокування вставки з буфера обміну мобільної клавіатури
+    answerField.addEventListener("beforeinput", function(e) {
+        if (e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop") {
+            e.preventDefault();
+        }
+    });
 
 </script>
 
